@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <img alt="Version: 1.0.0.5" src="Assets/Badges/version.svg" />
+  <img alt="Version: 1.0.0.6" src="Assets/Badges/version.svg" />
   <img alt="Status: Stable release" src="Assets/Badges/status.svg" />
-  <img alt="Platform: Jellyfin 10.11.11" src="Assets/Badges/platform.svg" />
+  <img alt="Platform: Jellyfin 12.4" src="Assets/Badges/platform.svg" />
   <img alt="Interface: Jellyfin Dashboard" src="Assets/Badges/interface.svg" />
   <img alt="Metadata types: 25" src="Assets/Badges/tag-types.svg" />
   <img alt="Sources: TMDb and Watchmode" src="Assets/Badges/sources.svg" />
@@ -119,7 +119,30 @@ data for future compatible plugins.
 
 ## Current Release
 
-The current catalog release is **1.0.0.5**. The Genres and Keywords Library
+The current catalog release is **1.0.0.6** for Jellyfin **12.4** and **.NET 10**. This compatibility
+update preserves the existing dashboard, controls, settings, metadata behavior,
+task keys, tag formats, and companion-plugin logo interfaces. The catalog also
+retains **1.0.0.5** for Jellyfin **10.11.11**. Existing users keep the same repository
+URL and update through Jellyfin's Dashboard.
+
+Selected-library edits and cleanup resolve Jellyfin's virtual-library membership
+instead of assuming a physical scan root has the same ID as the selected library.
+
+Validation includes **46 compatibility checks** and an isolated Jellyfin Server
+and Web **12.4.0** instance with **Collection Manager 0.1.0.83** and **Home Screen
+Manager 0.1.0.70**. Real fixture-library checks covered tag edits, metadata
+preservation, backups and restoration, NFO saving enabled and disabled, automatic
+collection membership updates after the normal quiet period, shared logos, home
+ordering, and restart persistence. **22 Chrome browser checks** passed across
+Modern desktop/mobile and Legacy desktop, including all ten tagging Dashboard
+tabs and all twelve Collection Manager tabs, without uncaught JavaScript errors.
+These tests used synthetic media and separate server data. Live TMDb/Watchmode
+lookups, production database migration, large-library performance, and other
+client applications were not exercised by those integration checks. Detailed
+results are recorded in [Documentation/goal-testing.txt](Documentation/goal-testing.txt).
+
+The preceding **1.0.0.5** update added the following behavior, retained here.
+The Genres and Keywords Library
 Overview now shows native Jellyfin genres imported from NFO `<genre>` fields
 together with prefixed `Genre:` tags, regardless of whether a genre appears in
 TMDb's selectable catalog. Native genres are read-only in this plugin so an
@@ -148,6 +171,22 @@ Create a tag backup before a broad scan and keep your usual server backups.
    install the newest version.
 4. Restart Jellyfin if it asks you to.
 5. Open **Dashboard → Media Tagging Manager** from the Dashboard sidebar.
+
+### Update an Existing Installation
+
+For **1.0.0.6**, the server must be running **Jellyfin 12.4**. Keep the existing
+repository URL; there is no need to remove the plugin or recreate its settings.
+
+1. Open **Dashboard → Plugins** and refresh the plugin catalog if needed.
+2. Select **Media Tagging Manager Jellyfin Plugin** and choose **Update** to
+   install **1.0.0.6**. Depending on the Dashboard view, select that version from
+   the Catalog and choose **Install**.
+3. Restart Jellyfin when prompted, then reopen **Dashboard → Media Tagging Manager**.
+
+Jellyfin 10.11.11 servers retain the compatible **1.0.0.5** catalog entry. Updating
+the Jellyfin server itself is separate from updating this plugin; keep a full
+server/configuration/plugin-data backup before a server upgrade. A plugin tag
+backup does not replace a full server backup.
 
 The manifest and release ZIP contain no API keys, server configuration,
 backups, logs, cached source data, NFO files, or media.

@@ -873,3 +873,53 @@ only Jellyfin.Plugin.MediaTaggingManager.dll and LICENSE, passed ZIP integrity
 testing, and has MD5 6268a76491d1bb0eca4d8cd69a2f5993. Live Jellyfin
 server/browser checks for NFO genre display, read-only preservation, PNG/JPEG/SVG
 upload, immediate logo rendering, and error copy remain required.
+2026-12-22 | 1.0.0.6 Jellyfin 12.4 isolated three-plugin integration | Pass — fixture server/browser |
+Jellyfin Server and Web 12.4.0, Media Tagging Manager 1.0.0.6,
+Collection Manager 0.1.0.83, Home Screen Manager 0.1.0.70, JavaScript Injector
+4.2.0.0 and File Transformation 3.0.3.0. Used separate temporary source
+snapshots, server data/configuration/cache/web files, four synthetic movies,
+two fixture libraries, real NFO files, native collections and valid PNG artwork.
+No production server, production media or real source credentials were used.
+
+The live workflow exposed a physical scan-root versus virtual-library ID
+mismatch that rejected selected-library manual edits. SelectedLibraryScope now
+uses ILibraryManager.GetCollectionFolders to resolve current selected virtual
+library membership. Tag/collection edits, production edits and cleanup, and
+cast/crew cleanup/change records preserve that scope; photo scans carry their
+known configured library ID. Dashboard HTML/script, settings schema, plugin
+identity, tag formats and companion task/logo contracts remain unchanged.
+
+Passed 46 assembly/service compatibility checks, including ownership and
+selected/unselected-library cleanup regressions. The real server checks passed
+manual edits across all five prefixed tag kinds, preservation of external tags
+and native genres, tag backup restoration, unchanged NFOs with saving disabled,
+tag and production NFO output with saving enabled, preserved native director,
+and rejection of out-of-scope edits without database/NFO changes.
+
+Verified metadata-driven collection creation; with the existing automatic-update
+option explicitly enabled, native metadata events moved the provider match from
+one movie to another after the normal three-minute quiet period. The server log
+recorded two changed items, two changed memberships and two batched writes.
+Verified the tagger logo cache -> Collection Manager logo selection -> Home Screen
+logo endpoint chain with exact image bytes. Row ordering, manual item ordering,
+collection IDs, refreshed collection-content rows, backups and logos survived
+a full server restart with the latest captured Home Screen source changes.
+
+Passed 22 real Chrome browser checks against the official Jellyfin Web build:
+all ten tagging tabs and twelve collection tabs, the normal Injector loader,
+Modern desktop/mobile and Legacy desktop rows, saved manual ordering, shared
+logo decoding, native collection navigation and the updated tagged movie.
+No uncaught JavaScript errors occurred in the final browser pass.
+
+These are isolated synthetic-library results. Live TMDb/Watchmode lookups,
+production database migration, large-library performance and other client apps
+were not exercised by these server/browser checks.
+
+2026-12-22 | 1.0.0.6 final public-package validation | Pass — package/server/browser |
+Added a neutral MSBuild PathMap to remove the developer checkout path from the
+DLL's debug metadata. Release build passed with zero warnings/errors. The exact
+repackaged DLL passed all 46 compatibility checks, nine real-server restart and
+cross-plugin checks, and 22 real Chrome checks across Modern desktop/mobile and
+Legacy desktop. ZIP integrity, checksum, DLL/license contents and private-path
+inspection passed. These results apply to the final catalog package, rather
+than only to the earlier development binary.

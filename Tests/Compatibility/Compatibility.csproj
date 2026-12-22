@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Media Tagging Manager/Jellyfin.Plugin.MediaTaggingManager.csproj" />
+    <!-- A test host needs the server assemblies at runtime; the plugin excludes them. -->
+    <PackageReference Include="Jellyfin.Controller" Version="12.4.0" />
+    <PackageReference Include="Jellyfin.Model" Version="12.4.0" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(CollectionManagerSource)' != ''">
+    <DefineConstants>$(DefineConstants);COLLECTION_MANAGER_CONTRACT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CollectionManagerSource)' != ''">
+    <!-- Optionally exercise the other window's current gate without building or editing its project. -->
+    <Compile Include="$(CollectionManagerSource)/Services/MediaTaggingManagerActivityGate.cs" Link="Companion/MediaTaggingManagerActivityGate.cs" />
+  </ItemGroup>
+</Project>

@@ -121,7 +121,7 @@ public sealed class CastCrewManager
         }
 
         var libraryIds = configuration.LibraryIds ?? [];
-        var items = libraryIds.SelectMany(GetLibraryItems).ToArray();
+        var items = libraryIds.SelectMany(libraryId => GetLibraryItems(libraryId).Select(item => (Item: item, LibraryId: libraryId))).ToArray();
         _state.Start(items.Length);
         _changes.Start();
         await _operationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -130,9 +130,9 @@ public sealed class CastCrewManager
             for (var index = 0; index < items.Length; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var result = await ApplyCoreAsync(items[index], configuration, includePeople: false, cancellationToken).ConfigureAwait(false);
+                var result = await ApplyCoreAsync(items[index].Item, configuration, includePeople: false, cancellationToken).ConfigureAwait(false);
                 _state.RecordItem(result.MissingPhotos, result.TmdbPhotosAvailable, result.PhotosAdded, result.PhotoBytes);
-                _changes.RecordAdded(items[index], items[index].GetTopParent().Id, result);
+                _changes.RecordAdded(items[index].Item, items[index].LibraryId, result);
                 progress?.Report(items.Length == 0 ? 100 : (index + 1) * 100d / items.Length);
             }
 
@@ -166,7 +166,7 @@ public sealed class CastCrewManager
         foreach (var group in document.Assignments.GroupBy(value => value.ItemId))
         {
             var item = _libraryManager.GetItemById(group.Key);
-            if (item is null || !selectedLibraries.Contains(item.GetTopParent().Id))
+            if (item is null || SelectedLibraryScope.FindLibraryId(_libraryManager, item, selectedLibraries) is not { } libraryId)
             {
                 continue;
             }
@@ -193,7 +193,7 @@ public sealed class CastCrewManager
                 itemsChanged++;
             }
 
-            _changes.RecordRemovedPeople(item, item.GetTopParent().Id, removedThisItem);
+            _changes.RecordRemovedPeople(item, libraryId, removedThisItem);
         }
 
         await _ownership.RemoveAssignmentsAsync(removedRecords, cancellationToken).ConfigureAwait(false);
@@ -231,9 +231,11 @@ public sealed class CastCrewManager
             }
 
             await person.DeleteImageAsync(ImageType.Primary, 0).ConfigureAwait(false);
-            foreach (var item in (Plugin.Instance?.Configuration.LibraryIds ?? []).SelectMany(GetLibraryItems).Where(item => _libraryManager.GetPeople(item).Any(info => SameName(info.Name, owned.PersonName))))
+            foreach (var entry in (Plugin.Instance?.Configuration.LibraryIds ?? [])
+                .SelectMany(libraryId => GetLibraryItems(libraryId).Select(item => (Item: item, LibraryId: libraryId)))
+                .Where(entry => _libraryManager.GetPeople(entry.Item).Any(info => SameName(info.Name, owned.PersonName))))
             {
-                _changes.RecordRemovedPhoto(item, item.GetTopParent().Id, owned.PersonName);
+                _changes.RecordRemovedPhoto(entry.Item, entry.LibraryId, owned.PersonName);
             }
             handled.Add(owned);
             removed++;

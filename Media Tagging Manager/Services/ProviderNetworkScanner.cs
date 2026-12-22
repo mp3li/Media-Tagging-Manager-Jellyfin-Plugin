@@ -187,9 +187,9 @@ public sealed class ProviderNetworkScanner
         try
         {
             var item = _libraryManager.GetItemById(itemId) ?? throw new KeyNotFoundException("The Jellyfin item no longer exists.");
-            var libraryId = item.GetTopParent().Id;
             var enabledLibraries = Plugin.Instance?.Configuration.LibraryIds ?? [];
-            if (!enabledLibraries.Contains(libraryId) || (item is not Movie && item is not Series))
+            if ((item is not Movie && item is not Series)
+                || SelectedLibraryScope.FindLibraryId(_libraryManager, item, enabledLibraries) is not { } libraryId)
             {
                 throw new InvalidOperationException("Only movies and series in selected libraries may be edited by Media Tagging Manager.");
             }
@@ -517,7 +517,7 @@ public sealed class ProviderNetworkScanner
             foreach (var match in selected)
             {
                 var item = _libraryManager.GetItemById(match.ItemId);
-                if (item is not Movie || !configuration.LibraryIds.Contains(item.GetTopParent().Id))
+                if (item is not Movie || SelectedLibraryScope.FindLibraryId(_libraryManager, item, configuration.LibraryIds) is null)
                 {
                     continue;
                 }
@@ -888,8 +888,6 @@ public sealed class ProviderNetworkScanner
         _state.Save(dashboardItem);
         _state.RecordLastScanChange(dashboardItem, addedTags, removedTags);
     }
-
-    private TaggedItemDto ToDto(BaseItem item) => ToDto(item, item.GetTopParent().Id, null, []);
 
     private static TaggedItemDto ToDto(BaseItem item, Guid libraryId, DateTimeOffset? checkedUtc, IEnumerable<string> sources)
     {

@@ -4,6 +4,18 @@ All notable changes to Media Tagging Manager Jellyfin Plugin by mp3li are docume
 
 The format follows the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with release entries added only when a real packaged release exists.
 
+## [1.0.0.6] - 2026-12-22
+
+### Changed
+
+- Targets Jellyfin 12.4 and .NET 10, retaining the previous 10.11.11 catalog package.
+- Preserves the existing dashboard, controls, configuration, metadata formats, scheduled-task keys, and companion-plugin logo interfaces.
+
+### Fixed
+
+- Resolves selected-library membership through Jellyfin's virtual libraries instead of assuming physical scan-root IDs match configured library IDs, restoring scoped tag/collection and production edits and safe cleanup.
+- Keeps configured library IDs attached to cast/crew photo scan and cleanup change records.
+
 ## [1.0.0.5] - 2026-08-14
 
 ### Changed

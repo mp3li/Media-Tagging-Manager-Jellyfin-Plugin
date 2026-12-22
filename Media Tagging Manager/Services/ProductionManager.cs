@@ -194,7 +194,8 @@ public sealed class ProductionManager
             foreach (var group in owned)
             {
                 var item = _libraryManager.GetItemById(group.Key);
-                if (item is not Movie && item is not Series || item is null)
+                if ((item is not Movie && item is not Series)
+                    || SelectedLibraryScope.FindLibraryId(_libraryManager, item, selectedLibraries) is not { } libraryId)
                 {
                     continue;
                 }
@@ -220,7 +221,7 @@ public sealed class ProductionManager
                 {
                     await _writer.SaveAsync(item, cancellationToken).ConfigureAwait(false);
                     itemsChanged++;
-                    RecordChange(item, item.GetTopParent().Id, [], removedCompanies, [], removedCountries);
+                    RecordChange(item, libraryId, [], removedCompanies, [], removedCountries);
                 }
 
                 handled.AddRange(group);
@@ -240,7 +241,8 @@ public sealed class ProductionManager
     {
         var item = _libraryManager.GetItemById(itemId) ?? throw new KeyNotFoundException("The Jellyfin item no longer exists.");
         var selected = (Plugin.Instance?.Configuration.LibraryIds ?? []).ToHashSet();
-        if ((item is not Movie && item is not Series) || !selected.Contains(item.GetTopParent().Id))
+        if ((item is not Movie && item is not Series)
+            || SelectedLibraryScope.FindLibraryId(_libraryManager, item, selected) is null)
         {
             throw new InvalidOperationException("Only Movies and Series in selected libraries may be edited by Media Tagging Manager.");
         }

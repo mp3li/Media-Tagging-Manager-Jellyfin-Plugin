@@ -9,6 +9,15 @@
     "imageUrl": "https://raw.githubusercontent.com/mp3li/Media-Tagging-Manager-Jellyfin-Plugin/main/Assets/Branding/media-tagging-manager-plugin-photo.png",
     "versions": [
       {
+        "version": "1.0.0.6",
+        "changelog": "Updates compatibility to Jellyfin 12.4 and .NET 10 while preserving the existing dashboard, settings, metadata workflows, task coordination, and companion-plugin logo contracts. Resolves selected-library edits and cleanup through virtual-library membership instead of physical scan-root IDs.",
+        "targetAbi": "12.4.0.0",
+        "framework": "net10.0",
+        "sourceUrl": "https://raw.githubusercontent.com/mp3li/Media-Tagging-Manager-Jellyfin-Plugin/main/Releases/1.0.0.6/Jellyfin.Plugin.MediaTaggingManager_1.0.0.6.zip",
+        "checksum": "45fe81ffa9963cfe87483dbcfe45ffec",
+        "timestamp": "2026-12-22T22:05:34Z"
+      },
+      {
         "version": "1.0.0.5",
         "changelog": "Shows native Jellyfin genres imported from NFO files in the Genres and Keywords Library Overview, and fixes administrator-uploaded logos for mapped unknown Provider and Network tags.",
         "targetAbi": "10.11.11.0",
